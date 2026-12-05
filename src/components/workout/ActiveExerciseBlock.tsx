@@ -145,7 +145,7 @@ export function ActiveExerciseBlock({
               }}
               aria-label="Configure rest timer duration"
               aria-expanded={restOpen}
-              className="tabular-nums inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="tabular-nums inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
             >
               <Timer className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
               <span>{draft.restSeconds > 0 ? `${draft.restSeconds}s` : "Off"}</span>
@@ -159,7 +159,7 @@ export function ActiveExerciseBlock({
               }}
               aria-label="Exercise options"
               aria-expanded={menuOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-950"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -322,7 +322,7 @@ export function ActiveExerciseBlock({
 
         {/* Column headers */}
         <div className="flex items-center gap-1.5 border-b border-zinc-100 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 sm:gap-2 sm:px-6">
-          <span className="w-8 shrink-0 text-center">
+          <span className="w-9 shrink-0 text-center">
             {isCardio ? "Int" : "Set"}
           </span>
           <span className="min-w-0 flex-1 pl-1.5">Previous</span>
@@ -339,13 +339,13 @@ export function ActiveExerciseBlock({
                 ? "w-[78px] sm:w-24"
                 : trackingType === "duration"
                   ? "w-[72px] sm:w-20"
-                  : "w-[58px] sm:w-16"
+                  : "w-[56px] sm:w-16"
             }`}
           >
             {isCardio ? "Time" : trackingType === "duration" ? "Secs" : "Reps"}
           </span>
           {showRpe && <span className="w-11 shrink-0 text-center">RPE</span>}
-          <span className="w-10 shrink-0 text-center">✓</span>
+          <span className="w-11 shrink-0 text-center">✓</span>
         </div>
 
         {/* Set rows */}
@@ -395,7 +395,7 @@ export function ActiveExerciseBlock({
           <button
             type="button"
             onClick={() => addSet(draft.draftId)}
-            className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-zinc-200 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40 hover:text-emerald-700"
+            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-zinc-200 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40 hover:text-emerald-700"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isCardio ? "Add Interval" : "Add Set"}</span>

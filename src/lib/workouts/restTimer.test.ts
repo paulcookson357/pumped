@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   adjustTimerEndAt,
+  computeElapsedSeconds,
   computeRemainingSeconds,
+  isRecentlyFinished,
   isTimerFinished,
 } from "@/lib/workouts/restTimer";
 
@@ -33,5 +35,24 @@ describe("wall-clock rest timer calculations", () => {
     expect(isTimerFinished(now, now)).toBe(true);
     expect(isTimerFinished(now - 50, now)).toBe(true);
     expect(isTimerFinished(null, now)).toBe(false);
+  });
+
+  it("computes workout elapsed seconds from ISO start time across background gaps", () => {
+    const startedAt = "2026-12-05T10:00:00.000Z";
+    const startMs = new Date(startedAt).getTime();
+
+    expect(computeElapsedSeconds(startedAt, startMs + 125_800)).toBe(125);
+    expect(computeElapsedSeconds(startedAt, startMs - 5_000)).toBe(0);
+    expect(computeElapsedSeconds(null, startMs)).toBe(0);
+    expect(computeElapsedSeconds("invalid-date", startMs)).toBe(0);
+  });
+
+  it("identifies timers that finished recently while backgrounded", () => {
+    const now = 1_000_000;
+    expect(isRecentlyFinished(now + 1000, now)).toBe(false);
+    expect(isRecentlyFinished(now - 30_000, now)).toBe(true);
+    expect(isRecentlyFinished(now - 5 * 60 * 1000, now)).toBe(true);
+    expect(isRecentlyFinished(now - 5 * 60 * 1000 - 1, now)).toBe(false);
+    expect(isRecentlyFinished(null, now)).toBe(false);
   });
 });

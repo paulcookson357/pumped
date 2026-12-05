@@ -21,13 +21,37 @@ export function ActiveWorkoutMiniBar() {
 
   useEffect(() => {
     if (!visible || !activeStartedAt) return;
-    setNowMs(Date.now());
 
-    const interval = window.setInterval(() => {
+    let interval: number | undefined;
+    const syncAndRestart = () => {
       setNowMs(Date.now());
-    }, 1000);
+      if (interval !== undefined) {
+        window.clearInterval(interval);
+      }
+      interval = window.setInterval(() => {
+        setNowMs(Date.now());
+      }, 1000);
+    };
 
-    return () => window.clearInterval(interval);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        syncAndRestart();
+      }
+    };
+
+    syncAndRestart();
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pageshow", syncAndRestart);
+    window.addEventListener("focus", syncAndRestart);
+
+    return () => {
+      if (interval !== undefined) {
+        window.clearInterval(interval);
+      }
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pageshow", syncAndRestart);
+      window.removeEventListener("focus", syncAndRestart);
+    };
   }, [visible, activeStartedAt]);
 
   if (!activeWorkout || sheetOpen) {

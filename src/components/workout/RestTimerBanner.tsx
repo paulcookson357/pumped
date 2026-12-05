@@ -2,10 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { BellRing, Minus, Plus, Timer, X } from "lucide-react";
-import { playRestCompleteFeedback } from "@/lib/audio/restChime";
-import { computeRemainingSeconds, isTimerFinished } from "@/lib/workouts/restTimer";
+import { computeRemainingSeconds } from "@/lib/workouts/restTimer";
 import { formatRestRemaining } from "@/lib/workouts/stats";
-import { useAppDataStore } from "@/stores/useAppDataStore";
 import { useRestTimerStore } from "@/stores/useRestTimerStore";
 
 export function RestTimerBanner() {
@@ -16,37 +14,45 @@ export function RestTimerBanner() {
     completedNotice,
     adjust,
     skip,
-    markCompleted,
     dismissCompleted,
   } = useRestTimerStore();
-  const settings = useAppDataStore((state) => state.settings);
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   useEffect(() => {
     if (endAt === null) return;
-    setNowMs(Date.now());
 
-    const interval = window.setInterval(() => {
-      const now = Date.now();
-      setNowMs(now);
-
-      if (isTimerFinished(endAt, now)) {
-        markCompleted();
-        playRestCompleteFeedback({
-          soundEnabled: settings?.timer_sound_enabled ?? true,
-          hapticsEnabled: settings?.timer_haptics_enabled ?? true,
-        });
+    let interval: number | undefined;
+    const syncAndRestart = () => {
+      setNowMs(Date.now());
+      if (interval !== undefined) {
+        window.clearInterval(interval);
       }
-    }, 200);
+      interval = window.setInterval(() => {
+        setNowMs(Date.now());
+      }, 200);
+    };
 
-    return () => window.clearInterval(interval);
-  }, [
-    endAt,
-    markCompleted,
-    settings?.timer_haptics_enabled,
-    settings?.timer_sound_enabled,
-  ]);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        syncAndRestart();
+      }
+    };
+
+    syncAndRestart();
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pageshow", syncAndRestart);
+    window.addEventListener("focus", syncAndRestart);
+
+    return () => {
+      if (interval !== undefined) {
+        window.clearInterval(interval);
+      }
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pageshow", syncAndRestart);
+      window.removeEventListener("focus", syncAndRestart);
+    };
+  }, [endAt]);
 
   useEffect(() => {
     if (!completedNotice) return;
@@ -90,7 +96,7 @@ export function RestTimerBanner() {
               type="button"
               onClick={() => adjust(-15)}
               aria-label="Subtract 15 seconds"
-              className="inline-flex min-h-[36px] items-center gap-0.5 rounded-lg border border-emerald-200 bg-white px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+              className="inline-flex min-h-[44px] items-center gap-0.5 rounded-lg border border-emerald-200 bg-white px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
             >
               <Minus className="h-3 w-3" aria-hidden="true" />
               <span>15s</span>
@@ -99,7 +105,7 @@ export function RestTimerBanner() {
               type="button"
               onClick={() => adjust(15)}
               aria-label="Add 15 seconds"
-              className="inline-flex min-h-[36px] items-center gap-0.5 rounded-lg border border-emerald-200 bg-white px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+              className="inline-flex min-h-[44px] items-center gap-0.5 rounded-lg border border-emerald-200 bg-white px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
             >
               <Plus className="h-3 w-3" aria-hidden="true" />
               <span>15s</span>
@@ -107,7 +113,7 @@ export function RestTimerBanner() {
             <button
               type="button"
               onClick={skip}
-              className="inline-flex min-h-[36px] items-center rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-500"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-500"
             >
               Skip
             </button>
@@ -129,7 +135,7 @@ export function RestTimerBanner() {
     return (
       <div
         role="status"
-        className="flex shrink-0 items-center justify-between gap-2 border-b border-emerald-200 bg-emerald-600 px-4 py-2 text-white sm:px-6"
+        className="flex shrink-0 items-center justify-between gap-2 border-b border-emerald-200 bg-emerald-600 px-4 py-1.5 text-white sm:px-6"
       >
         <div className="flex min-w-0 items-center gap-2 text-xs font-semibold">
           <BellRing className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -144,7 +150,7 @@ export function RestTimerBanner() {
           type="button"
           onClick={dismissCompleted}
           aria-label="Dismiss rest notification"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/90 hover:bg-emerald-500"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white/90 hover:bg-emerald-500"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

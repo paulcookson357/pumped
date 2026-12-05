@@ -35,3 +35,25 @@ export function isTimerFinished(
 ): boolean {
   return endAt !== null && nowMs >= endAt;
 }
+
+export function computeElapsedSeconds(
+  startedAtIso: string | null,
+  nowMs = Date.now()
+): number {
+  if (!startedAtIso) {
+    return 0;
+  }
+  const startedMs = new Date(startedAtIso).getTime();
+  if (!Number.isFinite(startedMs)) {
+    return 0;
+  }
+  return Math.max(0, Math.floor((nowMs - startedMs) / 1000));
+}
+
+export function isRecentlyFinished(
+  endAt: number | null,
+  nowMs = Date.now(),
+  windowMs = 5 * 60 * 1000
+): boolean {
+  return endAt !== null && nowMs >= endAt && nowMs - endAt <= windowMs;
+}

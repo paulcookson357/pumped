@@ -67,7 +67,7 @@ export default function RootLayout({
         <TopHeader />
         <InstallBanner />
         <PwaUpdateBanner />
-        <main className="w-full px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6">
+        <main className="w-full px-4 pt-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:px-6">
           {children}
         </main>
         <ActiveWorkoutHost />

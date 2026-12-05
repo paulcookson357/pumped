@@ -27,6 +27,9 @@ import {
   parseCardioTimeInput,
 } from "@/lib/workouts/cardio";
 import {
+  computeElapsedSeconds,
+} from "@/lib/workouts/restTimer";
+import {
   computeWorkoutTotals,
   formatElapsedDuration,
   formatNumberCompact,
@@ -84,16 +87,36 @@ export function ActiveWorkoutSheet() {
   useEffect(() => {
     if (!sheetOpen || !startedAtIso) return;
 
-    const updateClock = () => {
-      const startedMs = new Date(startedAtIso).getTime();
-      if (Number.isFinite(startedMs)) {
-        setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedMs) / 1000)));
+    let interval: number | undefined;
+    const syncAndRestart = () => {
+      setElapsedSeconds(computeElapsedSeconds(startedAtIso, Date.now()));
+      if (interval !== undefined) {
+        window.clearInterval(interval);
+      }
+      interval = window.setInterval(() => {
+        setElapsedSeconds(computeElapsedSeconds(startedAtIso, Date.now()));
+      }, 1000);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        syncAndRestart();
       }
     };
 
-    updateClock();
-    const interval = window.setInterval(updateClock, 1000);
-    return () => window.clearInterval(interval);
+    syncAndRestart();
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pageshow", syncAndRestart);
+    window.addEventListener("focus", syncAndRestart);
+
+    return () => {
+      if (interval !== undefined) {
+        window.clearInterval(interval);
+      }
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pageshow", syncAndRestart);
+      window.removeEventListener("focus", syncAndRestart);
+    };
   }, [sheetOpen, startedAtIso]);
 
   useEffect(() => {
@@ -357,7 +380,7 @@ export function ActiveWorkoutSheet() {
               onClick={() => setQuickRestOpen((prev) => !prev)}
               aria-label="Quick rest timer"
               aria-expanded={quickRestOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+              className="flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
             >
               <Timer className="h-4 w-4 text-emerald-600" aria-hidden="true" />
             </button>
@@ -367,7 +390,7 @@ export function ActiveWorkoutSheet() {
               onClick={toggleShowRpe}
               aria-label="Toggle RPE column"
               aria-pressed={activeWorkout.showRpe}
-              className={`min-h-[40px] rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
                 activeWorkout.showRpe
                   ? "border-emerald-600 bg-emerald-50 text-emerald-700"
                   : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
@@ -379,7 +402,7 @@ export function ActiveWorkoutSheet() {
             <button
               type="button"
               onClick={handleAttemptFinish}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-emerald-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-emerald-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>Finish</span>
@@ -434,7 +457,7 @@ export function ActiveWorkoutSheet() {
           <button
             type="button"
             onClick={() => setNotesVisible((prev) => !prev)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 hover:text-zinc-950"
+            className="-mr-2 inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
           >
             <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Note</span>
@@ -455,7 +478,7 @@ export function ActiveWorkoutSheet() {
                   startRestTimer(secs, null);
                   setQuickRestOpen(false);
                 }}
-                className="tabular-nums min-h-[34px] rounded-full border border-emerald-200 bg-white px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                className="tabular-nums min-h-[40px] rounded-full border border-emerald-200 bg-white px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
               >
                 {secs}s
               </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { adjustTimerEndAt } from "@/lib/workouts/restTimer";
+import { adjustTimerEndAt, isRecentlyFinished } from "@/lib/workouts/restTimer";
 
 const STORAGE_KEY = "pumped-rest-timer-v1";
 
@@ -25,6 +25,7 @@ interface RestTimerState {
   exerciseName: string | null;
   completedNotice: RestCompletedNotice | null;
   hydrate: () => void;
+  syncFromStorage: () => void;
   start: (seconds: number, exerciseName?: string | null) => void;
   adjust: (deltaSeconds: number) => void;
   skip: () => void;
@@ -55,22 +56,35 @@ export const useRestTimerStore = create<RestTimerState>((set, get) => ({
 
   hydrate: () => {
     if (get().hydrated || typeof window === "undefined") return;
+    get().syncFromStorage();
+  },
+
+  syncFromStorage: () => {
+    if (typeof window === "undefined") return;
+
+    const now = Date.now();
 
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        set({ hydrated: true });
+        if (get().endAt !== null || !get().hydrated) {
+          set({
+            hydrated: true,
+            startedAt: null,
+            endAt: null,
+            durationSeconds: 0,
+            exerciseName: null,
+          });
+        }
         return;
       }
 
       const parsed = JSON.parse(raw) as Partial<PersistedRestTimer>;
-      if (typeof parsed.endAt === "number" && parsed.endAt > Date.now()) {
+      if (typeof parsed.endAt === "number" && parsed.endAt > now) {
         set({
           hydrated: true,
           startedAt:
-            typeof parsed.startedAt === "number"
-              ? parsed.startedAt
-              : Date.now(),
+            typeof parsed.startedAt === "number" ? parsed.startedAt : now,
           endAt: parsed.endAt,
           durationSeconds:
             typeof parsed.durationSeconds === "number"
@@ -86,6 +100,26 @@ export const useRestTimerStore = create<RestTimerState>((set, get) => ({
       }
 
       window.localStorage.removeItem(STORAGE_KEY);
+      if (
+        typeof parsed.endAt === "number" &&
+        isRecentlyFinished(parsed.endAt, now)
+      ) {
+        set({
+          hydrated: true,
+          startedAt: null,
+          endAt: null,
+          durationSeconds: 0,
+          exerciseName: null,
+          completedNotice: {
+            exerciseName:
+              typeof parsed.exerciseName === "string"
+                ? parsed.exerciseName
+                : null,
+            finishedAt: parsed.endAt,
+          },
+        });
+        return;
+      }
     } catch {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
@@ -94,7 +128,13 @@ export const useRestTimerStore = create<RestTimerState>((set, get) => ({
       }
     }
 
-    set({ hydrated: true });
+    set({
+      hydrated: true,
+      startedAt: null,
+      endAt: null,
+      durationSeconds: 0,
+      exerciseName: null,
+    });
   },
 
   start: (seconds, exerciseName = null) => {

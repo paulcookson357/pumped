@@ -59,7 +59,7 @@ export function CalendarGrid({
     <section className="-mx-4 border-y border-zinc-200 bg-white sm:-mx-6">
       {/* Month / Week navigation toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2.5 sm:px-6">
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => onStepPeriod(-1)}
@@ -68,7 +68,7 @@ export function CalendarGrid({
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <span className="min-w-[132px] text-center text-sm font-bold tracking-tight text-zinc-950">
+          <span className="min-w-[116px] text-center text-sm font-bold tracking-tight text-zinc-950">
             {headerTitle}
           </span>
           <button
@@ -81,11 +81,11 @@ export function CalendarGrid({
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onJumpToday}
-            className="min-h-[36px] rounded-full border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+            className="min-h-[40px] rounded-full border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
           >
             Today
           </button>
@@ -97,7 +97,7 @@ export function CalendarGrid({
             <button
               type="button"
               onClick={() => onModeChange("month")}
-              className={`min-h-[32px] rounded-md px-2.5 text-xs font-medium transition-colors ${
+              className={`min-h-[36px] rounded-md px-2.5 text-xs font-medium transition-colors ${
                 mode === "month"
                   ? "bg-white text-zinc-950 shadow-2xs"
                   : "text-zinc-500 hover:text-zinc-900"
@@ -108,7 +108,7 @@ export function CalendarGrid({
             <button
               type="button"
               onClick={() => onModeChange("week")}
-              className={`min-h-[32px] rounded-md px-2.5 text-xs font-medium transition-colors ${
+              className={`min-h-[36px] rounded-md px-2.5 text-xs font-medium transition-colors ${
                 mode === "week"
                   ? "bg-white text-zinc-950 shadow-2xs"
                   : "text-zinc-500 hover:text-zinc-900"
