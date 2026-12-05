@@ -15,6 +15,30 @@ export interface BeforeInstallPromptEventLike extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+export interface WindowWithDeferredPrompt extends Window {
+  __pumpedDeferredInstallPrompt?: unknown;
+}
+
+/** Type guard verifying an unknown object matches the browser BeforeInstallPromptEvent interface. */
+export function isBeforeInstallPromptEvent(
+  value: unknown
+): value is BeforeInstallPromptEventLike {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.prompt === "function" &&
+    typeof candidate.userChoice === "object" &&
+    candidate.userChoice !== null
+  );
+}
+
+function setGlobalDeferredPrompt(event: BeforeInstallPromptEventLike | null): void {
+  if (typeof window === "undefined") return;
+  (window as WindowWithDeferredPrompt).__pumpedDeferredInstallPrompt = event;
+}
+
 export type ServiceWorkerStatus =
   | "idle"
   | "dev-disabled"
@@ -25,6 +49,7 @@ export type ServiceWorkerStatus =
   | "error";
 
 interface PwaState {
+  hasHydratedEnv: boolean;
   platform: InstallPlatform;
   isStandalone: boolean;
   deferredPrompt: BeforeInstallPromptEventLike | null;
@@ -52,6 +77,7 @@ interface PwaState {
 }
 
 export const usePwaStore = create<PwaState>((set, get) => ({
+  hasHydratedEnv: false,
   platform: "other",
   isStandalone: false,
   deferredPrompt: null,
@@ -72,6 +98,7 @@ export const usePwaStore = create<PwaState>((set, get) => ({
     });
     const dismissed = isInstallBannerDismissed();
     set({
+      hasHydratedEnv: true,
       isStandalone: standalone,
       platform,
       bannerDismissed: dismissed,
@@ -79,12 +106,15 @@ export const usePwaStore = create<PwaState>((set, get) => ({
   },
 
   setDeferredPrompt: (event) => {
+    setGlobalDeferredPrompt(event);
     set({ deferredPrompt: event });
   },
 
   markInstalled: () => {
     clearInstallBannerDismissal();
+    setGlobalDeferredPrompt(null);
     set({
+      hasHydratedEnv: true,
       isStandalone: true,
       platform: "installed",
       deferredPrompt: null,
@@ -127,10 +157,12 @@ export const usePwaStore = create<PwaState>((set, get) => ({
       if (choice.outcome === "accepted") {
         get().markInstalled();
       } else {
+        setGlobalDeferredPrompt(null);
         set({ deferredPrompt: null });
       }
       return choice.outcome;
     } catch {
+      setGlobalDeferredPrompt(null);
       set({ deferredPrompt: null });
       return "unavailable";
     }

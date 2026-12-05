@@ -7,6 +7,7 @@ import { usePwaStore } from "@/stores/usePwaStore";
 export function InstallBanner() {
   const sheetOpen = useActiveWorkoutStore((state) => state.sheetOpen);
   const {
+    hasHydratedEnv,
     platform,
     isStandalone,
     deferredPrompt,
@@ -16,23 +17,18 @@ export function InstallBanner() {
     promptNativeInstall,
   } = usePwaStore();
 
-  const isIosBrowser =
-    platform === "ios-safari" || platform === "ios-other-browser";
   const canInstallPrompt = deferredPrompt !== null;
+  const isDesktopOrOther =
+    platform === "desktop-chromium" || platform === "other";
 
-  if (
-    isStandalone ||
-    bannerDismissed ||
-    sheetOpen ||
-    (!canInstallPrompt && !isIosBrowser)
-  ) {
+  if (!hasHydratedEnv || isStandalone || bannerDismissed || sheetOpen) {
     return null;
   }
 
   return (
     <div
       role="region"
-      aria-label="Install Pumped mobile app"
+      aria-label="Install Pumped app"
       className="border-b border-emerald-200 bg-emerald-50/70 px-4 py-2.5 sm:px-6"
     >
       <div className="flex items-center justify-between gap-2.5">
@@ -42,12 +38,16 @@ export function InstallBanner() {
           </span>
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-zinc-950">
-              Install Pumped on your phone
+              {isDesktopOrOther
+                ? "Install Pumped app"
+                : "Install Pumped on your phone"}
             </p>
             <p className="truncate text-[11px] text-zinc-600">
               {canInstallPrompt
-                ? "Full-screen gym tracker with offline caching"
-                : "Add to Home Screen for full-screen offline use"}
+                ? "Standalone app window with offline caching"
+                : isDesktopOrOther
+                  ? "Install for offline use and a standalone window"
+                  : "Add to Home Screen for full-screen offline use"}
             </p>
           </div>
         </div>

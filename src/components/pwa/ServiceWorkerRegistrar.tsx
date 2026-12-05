@@ -2,8 +2,9 @@
 
 import { useEffect } from "react";
 import {
+  isBeforeInstallPromptEvent,
   usePwaStore,
-  type BeforeInstallPromptEventLike,
+  type WindowWithDeferredPrompt,
 } from "@/stores/usePwaStore";
 
 export function ServiceWorkerRegistrar() {
@@ -13,13 +14,18 @@ export function ServiceWorkerRegistrar() {
     }
 
     const store = usePwaStore.getState();
+    const earlyCaptured = (window as WindowWithDeferredPrompt)
+      .__pumpedDeferredInstallPrompt;
+    if (isBeforeInstallPromptEvent(earlyCaptured)) {
+      store.setDeferredPrompt(earlyCaptured);
+    }
     store.syncEnvironment();
 
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
-      usePwaStore
-        .getState()
-        .setDeferredPrompt(event as BeforeInstallPromptEventLike);
+      if (isBeforeInstallPromptEvent(event)) {
+        usePwaStore.getState().setDeferredPrompt(event);
+      }
       usePwaStore.getState().syncEnvironment();
     };
 

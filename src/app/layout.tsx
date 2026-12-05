@@ -33,6 +33,20 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const EARLY_INSTALL_PROMPT_CAPTURE_SCRIPT = `
+(function(){
+  if (typeof window === "undefined") return;
+  window.__pumpedDeferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    window.__pumpedDeferredInstallPrompt = e;
+  });
+  window.addEventListener("appinstalled", function() {
+    window.__pumpedDeferredInstallPrompt = null;
+  });
+})();
+`.trim();
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -40,6 +54,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: EARLY_INSTALL_PROMPT_CAPTURE_SCRIPT,
+          }}
+        />
+      </head>
       <body className="min-h-dvh bg-white text-zinc-950 antialiased">
         <ServiceWorkerRegistrar />
         <SyncBootstrap />

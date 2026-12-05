@@ -45,7 +45,7 @@ export function InstallGuideModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Install Pumped mobile app"
+      aria-label="Install Pumped app"
       className="fixed inset-0 z-50 flex h-dvh w-full flex-col bg-white"
     >
       <header className="pt-safe shrink-0 border-b border-zinc-200 bg-white px-4 py-3 sm:px-6">
@@ -60,7 +60,7 @@ export function InstallGuideModal() {
           </button>
 
           <h2 className="text-base font-bold text-zinc-950">
-            Install Mobile App
+            Install Pumped App
           </h2>
 
           <button
@@ -230,6 +230,63 @@ export function InstallGuideModal() {
                   Add to Home screen
                 </strong>{" "}
                 and confirm.
+              </span>
+            </li>
+          </ol>
+        </section>
+
+        {/* Desktop Instructions */}
+        <section className="space-y-3 px-4 py-5 sm:px-6">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              Desktop (Chrome / Edge)
+            </h3>
+            {platform === "desktop-chromium" && (
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                Your Device
+              </span>
+            )}
+          </div>
+
+          <ol className="space-y-3 text-sm text-zinc-700">
+            <li className="flex items-start gap-3">
+              <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-bold text-zinc-800">
+                1
+              </span>
+              <span className="pt-0.5">
+                Click the{" "}
+                <strong className="inline-flex items-center gap-1 font-semibold text-zinc-950">
+                  <Download
+                    className="h-3.5 w-3.5 text-emerald-600"
+                    aria-hidden="true"
+                  />
+                  Install
+                </strong>{" "}
+                icon on the right side of your address bar, or open the{" "}
+                <strong className="inline-flex items-center gap-0.5 font-semibold text-zinc-950">
+                  <MoreVertical
+                    className="h-3.5 w-3.5 text-emerald-600"
+                    aria-hidden="true"
+                  />
+                  browser menu
+                </strong>
+                .
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-bold text-zinc-800">
+                2
+              </span>
+              <span className="pt-0.5">
+                Select{" "}
+                <strong className="font-semibold text-zinc-950">
+                  Install Pumped
+                </strong>{" "}
+                (or{" "}
+                <strong className="font-semibold text-zinc-950">
+                  Cast, save, and share → Install page as app
+                </strong>
+                ) and confirm.
               </span>
             </li>
           </ol>
